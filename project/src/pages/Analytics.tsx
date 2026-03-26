@@ -1226,6 +1226,230 @@
 
 
 
+// import { useEffect, useState } from "react";
+// import ChartCard from "../components/ChartCard";
+// import {
+//   BarChart,
+//   Bar,
+//   LineChart,
+//   Line,
+//   XAxis,
+//   YAxis,
+//   CartesianGrid,
+//   Tooltip,
+//   Legend,
+//   ResponsiveContainer,
+// } from "recharts";
+// import {
+//   BarChart3,
+//   TrendingUp,
+//   Activity,
+//   AlertTriangle,
+//   Calendar,
+// } from "lucide-react";
+// import GaugeChart from "react-gauge-chart";
+
+// export default function Analytics() {
+//   const [stats, setStats] = useState({
+//     totalDetections: 0,
+//     alertCount: 0,
+//     camerasOnline: 4,
+//     thisMonthDetections: 0,
+//   });
+
+//   const [detectionsData, setDetectionsData] = useState<any[]>([]);
+//   const [alertsData, setAlertsData] = useState<any[]>([]);
+
+//   /* 🔥 FETCH DATA */
+//   useEffect(() => {
+//     const fetchStats = async () => {
+//       try {
+//         const res = await fetch("http://localhost:5000/stats");
+//         const data = await res.json();
+
+//         console.log("STATS:", data);
+
+//         const total = data.totalDetections || 0;
+//         const alerts = data.alertCount || 0;
+
+//         // 🔥 CURRENT MONTH FILTER
+//         const currentMonth = new Date().getMonth();
+//         const monthCount = (data.daily || []).reduce(
+//           (sum: number, d: any) => {
+//             const dMonth = new Date(d._id).getMonth();
+//             return dMonth === currentMonth ? sum + d.count : sum;
+//           },
+//           0
+//         );
+
+//         setStats({
+//           totalDetections: total,
+//           alertCount: alerts,
+//           camerasOnline: 4,
+//           thisMonthDetections: monthCount,
+//         });
+
+//         // 🔥 FORMAT DATA FOR CHARTS
+//         const formatted = (data.daily || []).map((d: any) => ({
+//           date: new Date(d._id).toLocaleDateString("en-IN", {
+//             day: "2-digit",
+//             month: "short",
+//           }),
+//           detections: d.count,
+//           alerts: d.count,
+//         }));
+
+//         setDetectionsData(formatted);
+//         setAlertsData(formatted);
+//       } catch (err) {
+//         console.log("Error:", err);
+//       }
+//     };
+
+//     fetchStats();
+//   }, []);
+
+//   // 🔥 PERCENTAGES FOR GAUGE
+//   const detectionPercent = Math.min(stats.totalDetections / 100, 1);
+//   const alertPercent = Math.min(stats.alertCount / 50, 1);
+//   const monthPercent = Math.min(stats.thisMonthDetections / 100, 1);
+
+//   return (
+//     <div className="space-y-6 bg-black min-h-screen p-6 rounded-xl">
+
+//       {/* HEADER */}
+//       <div>
+//         <h1 className="text-white text-2xl font-bold">
+//           Analytics Dashboard
+//         </h1>
+//         <p className="text-gray-400">Real-time insights</p>
+//       </div>
+
+//       {/* ✅ CARDS */}
+//       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+//         <StatCard label="Total Detections" value={stats.totalDetections} />
+//         <StatCard label="Alerts" value={stats.alertCount} />
+//         <StatCard label="Cameras Online" value={stats.camerasOnline} />
+//       </div>
+
+//       {/* 🔥 SPEEDOMETER GAUGES */}
+//       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+//         <GaugeCard
+//           title="Detections"
+//           value={stats.totalDetections}
+//           percent={detectionPercent}
+//           color="#ef4444"
+//           icon={<Activity className="text-red-500" />}
+//         />
+
+//         <GaugeCard
+//           title="Alerts"
+//           value={stats.alertCount}
+//           percent={alertPercent}
+//           color="#f59e0b"
+//           icon={<AlertTriangle className="text-yellow-500" />}
+//         />
+
+//         <GaugeCard
+//           title="This Month"
+//           value={stats.thisMonthDetections}
+//           percent={monthPercent}
+//           color="#3b82f6"
+//           icon={<Calendar className="text-blue-500" />}
+//         />
+
+//       </div>
+
+//       {/* 📊 CHARTS */}
+//       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+//         {/* BAR */}
+//         <ChartCard
+//           title="Detections (Last 6 Days)"
+//           icon={<BarChart3 className="text-red-500" />}
+//         >
+//           <ResponsiveContainer width="100%" height={300}>
+//             <BarChart data={detectionsData}>
+//               <CartesianGrid stroke="#333" />
+//               <XAxis dataKey="date" stroke="#ccc" />
+//               <YAxis stroke="#ccc" />
+//               <Tooltip />
+//               <Bar dataKey="detections" fill="#ef4444" radius={[6, 6, 0, 0]} />
+//             </BarChart>
+//           </ResponsiveContainer>
+//         </ChartCard>
+
+//         {/* LINE */}
+//         <ChartCard
+//           title="Alert Trend"
+//           icon={<TrendingUp className="text-yellow-500" />}
+//         >
+//           <ResponsiveContainer width="100%" height={300}>
+//             <LineChart data={alertsData}>
+//               <CartesianGrid stroke="#333" />
+//               <XAxis dataKey="date" stroke="#ccc" />
+//               <YAxis stroke="#ccc" />
+//               <Tooltip />
+//               <Line
+//                 type="monotone"
+//                 dataKey="alerts"
+//                 stroke="#f59e0b"
+//                 strokeWidth={2}
+//               />
+//             </LineChart>
+//           </ResponsiveContainer>
+//         </ChartCard>
+
+//       </div>
+//     </div>
+//   );
+// }
+
+// /* ✅ STAT CARD */
+// function StatCard({ label, value }: any) {
+//   return (
+//     <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 shadow">
+//       <p className="text-gray-400 text-sm">{label}</p>
+//       <p className="text-white text-3xl font-bold">{value}</p>
+//     </div>
+//   );
+// }
+
+// /* ✅ GAUGE CARD */
+// function GaugeCard({ title, value, percent, color, icon }: any) {
+//   return (
+//     <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 shadow">
+//       <div className="flex items-center justify-between mb-3">
+//         <div className="flex items-center gap-2">
+//           {icon}
+//           <p className="text-gray-400 text-sm">{title}</p>
+//         </div>
+//         <p className="text-white font-bold text-lg">{value}</p>
+//       </div>
+
+//       <GaugeChart
+//         id={title}
+//         nrOfLevels={20}
+//         percent={percent}
+//         colors={["#111", color]}
+//         arcWidth={0.3}
+//         needleColor={color}
+//         textColor="#fff"
+//       />
+//     </div>
+//   );
+// }
+
+
+
+
+
+
+
+
+
+
 import { useEffect, useState } from "react";
 import ChartCard from "../components/ChartCard";
 import {
@@ -1237,7 +1461,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts";
 import {
@@ -1257,8 +1480,7 @@ export default function Analytics() {
     thisMonthDetections: 0,
   });
 
-  const [detectionsData, setDetectionsData] = useState<any[]>([]);
-  const [alertsData, setAlertsData] = useState<any[]>([]);
+  const [chartData, setChartData] = useState<any[]>([]);
 
   /* 🔥 FETCH DATA */
   useEffect(() => {
@@ -1267,17 +1489,30 @@ export default function Analytics() {
         const res = await fetch("http://localhost:5000/stats");
         const data = await res.json();
 
-        console.log("STATS:", data);
+        console.log("🔥 API DATA:", data);
 
         const total = data.totalDetections || 0;
         const alerts = data.alertCount || 0;
 
-        // 🔥 CURRENT MONTH FILTER
+        // ✅ FORMAT DATA CORRECTLY
+        const formatted = (data.daily || []).map((d: any) => ({
+          date: new Date(d._id).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+          }),
+          detections: d.detections, // ✅ FIXED
+          alerts: d.detections,     // same for now
+        }));
+
+        setChartData(formatted);
+
+        // ✅ CURRENT MONTH COUNT
         const currentMonth = new Date().getMonth();
+
         const monthCount = (data.daily || []).reduce(
           (sum: number, d: any) => {
             const dMonth = new Date(d._id).getMonth();
-            return dMonth === currentMonth ? sum + d.count : sum;
+            return dMonth === currentMonth ? sum + d.detections : sum;
           },
           0
         );
@@ -1288,28 +1523,15 @@ export default function Analytics() {
           camerasOnline: 4,
           thisMonthDetections: monthCount,
         });
-
-        // 🔥 FORMAT DATA FOR CHARTS
-        const formatted = (data.daily || []).map((d: any) => ({
-          date: new Date(d._id).toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-          }),
-          detections: d.count,
-          alerts: d.count,
-        }));
-
-        setDetectionsData(formatted);
-        setAlertsData(formatted);
       } catch (err) {
-        console.log("Error:", err);
+        console.log("❌ Error:", err);
       }
     };
 
     fetchStats();
   }, []);
 
-  // 🔥 PERCENTAGES FOR GAUGE
+  /* 🔥 GAUGE PERCENT */
   const detectionPercent = Math.min(stats.totalDetections / 100, 1);
   const alertPercent = Math.min(stats.alertCount / 50, 1);
   const monthPercent = Math.min(stats.thisMonthDetections / 100, 1);
@@ -1325,16 +1547,15 @@ export default function Analytics() {
         <p className="text-gray-400">Real-time insights</p>
       </div>
 
-      {/* ✅ CARDS */}
+      {/* CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard label="Total Detections" value={stats.totalDetections} />
         <StatCard label="Alerts" value={stats.alertCount} />
         <StatCard label="Cameras Online" value={stats.camerasOnline} />
       </div>
 
-      {/* 🔥 SPEEDOMETER GAUGES */}
+      {/* GAUGES */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
         <GaugeCard
           title="Detections"
           value={stats.totalDetections}
@@ -1358,35 +1579,38 @@ export default function Analytics() {
           color="#3b82f6"
           icon={<Calendar className="text-blue-500" />}
         />
-
       </div>
 
-      {/* 📊 CHARTS */}
+      {/* CHARTS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        {/* BAR */}
+        {/* BAR CHART */}
         <ChartCard
           title="Detections (Last 6 Days)"
           icon={<BarChart3 className="text-red-500" />}
         >
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={detectionsData}>
+            <BarChart data={chartData}>
               <CartesianGrid stroke="#333" />
               <XAxis dataKey="date" stroke="#ccc" />
               <YAxis stroke="#ccc" />
               <Tooltip />
-              <Bar dataKey="detections" fill="#ef4444" radius={[6, 6, 0, 0]} />
+              <Bar
+                dataKey="detections"
+                fill="#ef4444"
+                radius={[6, 6, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
 
-        {/* LINE */}
+        {/* LINE CHART */}
         <ChartCard
           title="Alert Trend"
           icon={<TrendingUp className="text-yellow-500" />}
         >
           <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={alertsData}>
+            <LineChart data={chartData}>
               <CartesianGrid stroke="#333" />
               <XAxis dataKey="date" stroke="#ccc" />
               <YAxis stroke="#ccc" />
@@ -1406,7 +1630,7 @@ export default function Analytics() {
   );
 }
 
-/* ✅ STAT CARD */
+/* CARD */
 function StatCard({ label, value }: any) {
   return (
     <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 shadow">
@@ -1416,7 +1640,7 @@ function StatCard({ label, value }: any) {
   );
 }
 
-/* ✅ GAUGE CARD */
+/* GAUGE */
 function GaugeCard({ title, value, percent, color, icon }: any) {
   return (
     <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 shadow">
@@ -1440,3 +1664,6 @@ function GaugeCard({ title, value, percent, color, icon }: any) {
     </div>
   );
 }
+
+
+
